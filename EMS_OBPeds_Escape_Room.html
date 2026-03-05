@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OB &amp; Pediatrics Escape Room Challenge</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0a0f1e 0%, #0d1b2a 60%, #0b1f15 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #f1f5f9;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+    .header h1 {
+      font-family: Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #f1f5f9;
+    }
+    .header h1 span { color: #f59e0b; }
+    .header-sub {
+      font-size: 0.7rem;
+      color: #475569;
+      font-family: monospace;
+      margin-top: 0.3rem;
+    }
+    .timer-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .timer-label {
+      font-size: 0.65rem;
+      color: #64748b;
+      font-family: monospace;
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .timer-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      font-family: monospace;
+      color: #f59e0b;
+    }
+
+    /* PROGRESS */
+    .progress-bar {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .progress-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #64748b;
+      font-family: monospace;
+      white-space: nowrap;
+    }
+    .progress-slots {
+      display: flex;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .progress-slot {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .slot-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+    }
+    .slot-bar.done   { background: #f59e0b; }
+    .slot-bar.active { background: rgba(245,158,11,0.5); }
+    .slot-bar.locked { background: rgba(255,255,255,0.08); }
+    .slot-icon { font-size: 0.8rem; }
+
+    /* CASE CARD */
+    .case-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 40px rgba(0,0,0,0.4);
+    }
+    .case-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .lock-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.5rem;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .case-title {
+      font-family: Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #f1f5f9;
+      flex: 1;
+    }
+    .case-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      font-family: monospace;
+      letter-spacing: 0.5px;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.4rem;
+    }
+    .tag-ob1   { background: #4c0519; color: #fecdd3; }
+    .tag-ob2   { background: #450a0a; color: #fecaca; }
+    .tag-ob3   { background: #451a03; color: #fde68a; }
+    .tag-peds1 { background: #042f2e; color: #99f6e4; }
+    .tag-peds2 { background: #1e1b4b; color: #c7d2fe; }
+
+    /* SCENARIO BOX */
+    .scenario-box {
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+    .scenario-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .scenario-text { font-size: 0.875rem; line-height: 1.65; color: #cbd5e1; }
+
+    /* QUESTIONS */
+    .questions { display: flex; flex-direction: column; gap: 1.25rem; }
+    .question-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 0.5rem;
+    }
+    .q-num {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 900;
+      font-family: monospace;
+      background: rgba(245,158,11,0.15);
+      color: #f59e0b;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-right: 0.4rem;
+    }
+    .q-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #f1f5f9;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+      caret-color: #f59e0b;
+    }
+    .q-input:focus {
+      border-color: rgba(245,158,11,0.5);
+    }
+    .q-input.has-value {
+      border-color: rgba(245,158,11,0.4);
+    }
+
+    /* FEEDBACK */
+    .feedback {
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      margin-top: 1.25rem;
+      font-size: 0.875rem;
+    }
+    .feedback.error {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+    }
+    .feedback.success {
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.3);
+      color: #86efac;
+      font-weight: 600;
+    }
+    .feedback.show { display: flex; }
+
+    /* SUBMIT BUTTON */
+    .submit-btn {
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 0.9rem;
+      border-radius: 0.75rem;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .submit-btn.active {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #0a0f1e;
+    }
+    .submit-btn.active:hover { opacity: 0.9; transform: translateY(-1px); }
+    .submit-btn.inactive {
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.2);
+      cursor: not-allowed;
+    }
+
+    /* INSTRUCTIONS */
+    .instructions {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+    .instr-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #475569;
+      font-family: monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .instr-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .instr-list li {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* COMPLETION SCREEN */
+    #complete-screen {
+      display: none;
+      min-height: 80vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .complete-card {
+      max-width: 480px;
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(245,158,11,0.4);
+      border-radius: 1.25rem;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(245,158,11,0.12);
+      margin: 0 auto;
+    }
+    .trophy { font-size: 4rem; margin-bottom: 1rem; }
+    .complete-title {
+      font-family: Georgia, serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #f59e0b;
+      margin-bottom: 0.25rem;
+    }
+    .complete-sub {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-family: monospace;
+      margin-bottom: 1.5rem;
+    }
+    .final-time-box {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .final-time-label {
+      font-size: 0.65rem;
+      color: #64748b;
+      font-family: monospace;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .final-time-value {
+      font-size: 3rem;
+      font-weight: 900;
+      font-family: monospace;
+      color: #f59e0b;
+    }
+    .complete-msg { font-size: 0.85rem; color: #94a3b8; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<!-- COMPLETION SCREEN -->
+<div id="complete-screen">
+  <div class="complete-card">
+    <div class="trophy">🏆</div>
+    <h1 class="complete-title">All Cases Cleared</h1>
+    <p class="complete-sub">OB &amp; Pediatrics Escape Room</p>
+    <div class="final-time-box">
+      <p class="final-time-label">FINAL TIME</p>
+      <p class="final-time-value" id="final-time-display">--:--</p>
+    </div>
+    <p class="complete-msg">
+      Outstanding work. You demonstrated command of OB emergencies, neonatal care, and pediatric assessment — the exact knowledge that saves lives in the field.
+    </p>
+  </div>
+</div>
+
+<!-- MAIN GAME -->
+<div id="game-screen" class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>OB &amp; Pediatrics<br><span>Escape Room Challenge</span></h1>
+      <p class="header-sub">EC&amp;T 12th Ed · FISDAP OB/Peds · Chapters 33–34</p>
+    </div>
+    <div class="timer-box">
+      <span class="timer-label">TIME</span>
+      <span class="timer-value" id="clock">00:00</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <span class="progress-label" id="progress-label">CASE 1/5</span>
+    <div class="progress-slots" id="progress-slots"></div>
+  </div>
+
+  <!-- Case Card -->
+  <div class="case-card">
+    <div class="case-header">
+      <div class="lock-icon">🔒</div>
+      <h2 class="case-title" id="case-title"></h2>
+      <span class="case-tag" id="case-tag"></span>
+    </div>
+    <div class="scenario-box">
+      <span class="scenario-icon">⚠️</span>
+      <p class="scenario-text" id="scenario-text"></p>
+    </div>
+    <div class="questions" id="questions-container"></div>
+
+    <div class="feedback error" id="feedback-error">
+      <span>✗</span>
+      <span>One or more answers are incorrect. Review your responses and try again.</span>
+    </div>
+    <div class="feedback success" id="feedback-success">
+      <span>✓</span>
+      <span>Correct! Unlocking next case...</span>
+    </div>
+
+    <button class="submit-btn inactive" id="submit-btn" onclick="checkAnswers()">
+      Submit &amp; Unlock Next Case
+    </button>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions">
+    <p class="instr-title">Field Protocol</p>
+    <ul class="instr-list">
+      <li>→ Answer all 5 questions before submitting</li>
+      <li>→ All answers must be correct to unlock the next case</li>
+      <li>→ Medical terminology required — spelling matters</li>
+      <li>→ Notes and textbook permitted — this is open resource</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  const cases = [
+    {
+      title: "Case 1: Ectopic Pregnancy",
+      tag: "OB · First Trimester",
+      tagClass: "tag-ob1",
+      scenario: "You respond to a 24-year-old female who missed her last menstrual period. She is now reporting sudden, severe pain in her lower left abdomen. She is pale, diaphoretic, and has a BP of 88/60 with a HR of 128. She denies any trauma.",
+      questions: [
+        { text: "What is the term for a pregnancy that implants outside the uterus?", answers: ["ectopic pregnancy", "ectopic"] },
+        { text: "What is the most common anatomical site for an ectopic pregnancy?", answers: ["fallopian tube", "fallopian tubes", "uterine tube"] },
+        { text: "What is the leading cause of maternal death in the first trimester?", answers: ["ectopic pregnancy", "internal hemorrhage", "hemorrhage"] },
+        { text: "What type of shock do you suspect based on her vital signs?", answers: ["hemorrhagic shock", "hypovolemic shock", "hemorrhagic", "hypovolemic"] },
+        { text: "True or False: Ectopic pregnancy pain is typically bilateral.", answers: ["false", "f"] }
+      ]
+    },
+    {
+      title: "Case 2: Third Trimester Bleeding",
+      tag: "OB · Placental Emergency",
+      tagClass: "tag-ob2",
+      scenario: "You arrive at a residence for a 37-week pregnant 40-year-old female who suddenly felt a large gush of blood while standing. She is pale and dizzy with a BP of 88/50. She denies any pain or contractions. A large amount of blood is visible on the floor.",
+      questions: [
+        { text: "What condition is characterized by the placenta covering or partially covering the cervix?", answers: ["placenta previa"] },
+        { text: "True or False: Placenta previa typically presents with painless vaginal bleeding.", answers: ["true", "t"] },
+        { text: "In abruptio placentae, what structure separates prematurely from the uterine wall?", answers: ["placenta", "the placenta"] },
+        { text: "What is the correct transport position for this patient?", answers: ["left lateral recumbent", "left lateral", "left side"] },
+        { text: "Abruptio placentae is most commonly caused by hypertension or what other factor?", answers: ["trauma"] }
+      ]
+    },
+    {
+      title: "Case 3: Active Labor & Delivery",
+      tag: "OB · Delivery",
+      tagClass: "tag-ob3",
+      scenario: "You respond to a home for a 38-week pregnant female whose contractions are now 2 minutes apart. On assessment, you note the baby's head is visible at the vaginal opening. She is fully alert and cooperative.",
+      questions: [
+        { text: "What term describes the visible appearance of the baby's head at the vaginal opening?", answers: ["crowning"] },
+        { text: "What is it called when the umbilical cord wraps around the baby's neck?", answers: ["nuchal cord"] },
+        { text: "How many stages of labor are there?", answers: ["3", "three"] },
+        { text: "In which stage of labor does the placenta deliver?", answers: ["third stage", "third", "stage 3", "3", "three"] },
+        { text: "What delivery complication is present when only the buttocks emerge first?", answers: ["breech", "breech presentation", "breech delivery"] }
+      ]
+    },
+    {
+      title: "Case 4: Pediatric Respiratory Distress",
+      tag: "PEDS · Airway",
+      tagClass: "tag-peds1",
+      scenario: "You are dispatched to a 2-year-old male with difficulty breathing. Mom says it started like a cold two days ago. On arrival, the child is sitting upright, has a loud barking cough, audible stridor, and a low-grade fever. He is anxious but maintaining his own airway.",
+      questions: [
+        { text: "What is the medical name for the infection that causes croup?", answers: ["laryngotracheobronchitis", "laryngo-tracheobronchitis"] },
+        { text: "Name one of the three components of the Pediatric Assessment Triangle (PAT).", answers: ["appearance", "work of breathing", "circulation to the skin", "circulation", "breathing"] },
+        { text: "What airway sound is considered a hallmark finding of croup?", answers: ["stridor", "seal-bark cough", "barking cough", "seal bark cough"] },
+        { text: "What prehospital treatment is most helpful for croup?", answers: ["humidified oxygen", "humid oxygen", "humidified o2", "cool mist", "cool humidified air"] },
+        { text: "True or False: Bronchodilators are indicated for croup.", answers: ["false", "f"] }
+      ]
+    },
+    {
+      title: "Case 5: Pediatric Febrile Seizure",
+      tag: "PEDS · Neuro",
+      tagClass: "tag-peds2",
+      scenario: "You are called to a home for an 18-month-old female. Mom states the child had a 2-minute tonic-clonic seizure and is now unresponsive to verbal stimulation. Her temperature is 104°F. She has no prior history of seizures and no known medical conditions.",
+      questions: [
+        { text: "What is the term for the decreased responsiveness that follows a seizure?", answers: ["postictal", "postictal state", "post-ictal", "post-ictal state"] },
+        { text: "What typically triggers a febrile seizure in a pediatric patient?", answers: ["fever", "high fever", "rapid rise in temperature", "elevated temperature", "temperature"] },
+        { text: "What mnemonic is used to assess appearance in the PAT?", answers: ["ticls", "TICLS"] },
+        { text: "True or False: Bradycardia in a pediatric patient is almost always an ominous sign.", answers: ["true", "t"] },
+        { text: "What is your first priority when managing this child in the postictal phase?", answers: ["airway", "secure the airway", "open the airway", "manage the airway", "airway management"] }
+      ]
+    }
+  ];
+
+  let currentCase = 0;
+  let answers = {};
+  let startTime = Date.now();
+  let timerInterval = null;
+  let locked = false;
+
+  // Start clock
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+    const s = (elapsed % 60).toString().padStart(2, '0');
+    document.getElementById('clock').textContent = m + ':' + s;
+  }, 1000);
+
+  function renderCase() {
+    const c = cases[currentCase];
+
+    // Title + tag
+    document.getElementById('case-title').textContent = c.title;
+    const tagEl = document.getElementById('case-tag');
+    tagEl.textContent = c.tag;
+    tagEl.className = 'case-tag ' + c.tagClass;
+
+    // Scenario
+    document.getElementById('scenario-text').textContent = c.scenario;
+
+    // Questions
+    const container = document.getElementById('questions-container');
+    container.innerHTML = '';
+    c.questions.forEach((q, idx) => {
+      const wrap = document.createElement('div');
+
+      const label = document.createElement('label');
+      label.className = 'question-label';
+      label.innerHTML = '<span class="q-num">' + (idx + 1) + '</span>' + q.text;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'q-input';
+      input.placeholder = 'Enter your answer...';
+      input.dataset.qid = currentCase + '-' + idx;
+      input.value = answers[currentCase + '-' + idx] || '';
+      if (input.value) input.classList.add('has-value');
+
+      input.addEventListener('input', function () {
+        answers[this.dataset.qid] = this.value;
+        this.classList.toggle('has-value', this.value.trim().length > 0);
+        hideFeedback();
+        updateSubmitBtn();
+      });
+
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      container.appendChild(wrap);
+    });
+
+    // Progress
+    document.getElementById('progress-label').textContent = 'CASE ' + (currentCase + 1) + '/' + cases.length;
+    renderProgress();
+
+    // Submit button text
+    const btn = document.getElementById('submit-btn');
+    btn.textContent = currentCase === cases.length - 1
+      ? '⚡ Complete Challenge'
+      : '🔓 Submit & Unlock Next Case';
+
+    hideFeedback();
+    updateSubmitBtn();
+    locked = false;
+  }
+
+  function renderProgress() {
+    const slots = document.getElementById('progress-slots');
+    slots.innerHTML = '';
+    cases.forEach((_, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'progress-slot';
+
+      const bar = document.createElement('div');
+      bar.className = 'slot-bar ' + (idx < currentCase ? 'done' : idx === currentCase ? 'active' : 'locked');
+
+      const icon = document.createElement('span');
+      icon.className = 'slot-icon';
+      icon.textContent = idx < currentCase ? '🔓' : idx === currentCase ? '🔒' : '🔒';
+      icon.style.opacity = idx < currentCase ? '1' : idx === currentCase ? '0.7' : '0.2';
+
+      slot.appendChild(bar);
+      slot.appendChild(icon);
+      slots.appendChild(slot);
+    });
+  }
+
+  function updateSubmitBtn() {
+    const allFilled = cases[currentCase].questions.every((_, idx) => {
+      const val = (answers[currentCase + '-' + idx] || '').trim();
+      return val.length > 0;
+    });
+    const btn = document.getElementById('submit-btn');
+    btn.className = 'submit-btn ' + (allFilled ? 'active' : 'inactive');
+    btn.disabled = !allFilled;
+  }
+
+  function hideFeedback() {
+    document.getElementById('feedback-error').classList.remove('show');
+    document.getElementById('feedback-success').classList.remove('show');
+  }
+
+  function checkAnswers() {
+    if (locked) return;
+    const c = cases[currentCase];
+    let allCorrect = true;
+
+    for (let idx = 0; idx < c.questions.length; idx++) {
+      const userAnswer = (answers[currentCase + '-' + idx] || '').toLowerCase().trim();
+      const isCorrect = c.questions[idx].answers.some(a => a.toLowerCase() === userAnswer);
+      if (!isCorrect) { allCorrect = false; break; }
+    }
+
+    if (allCorrect) {
+      locked = true;
+      document.getElementById('feedback-success').classList.add('show');
+
+      setTimeout(() => {
+        if (currentCase < cases.length - 1) {
+          currentCase++;
+          answers = {};
+          renderCase();
+        } else {
+          showComplete();
+        }
+      }, 2000);
+    } else {
+      document.getElementById('feedback-error').classList.add('show');
+      document.getElementById('feedback-success').classList.remove('show');
+    }
+  }
+
+  function showComplete() {
+    clearInterval(timerInterval);
+    const ms = Date.now() - startTime;
+    const minutes = Math.floor(ms / 60000);
+    const seconds = Math.floor((ms % 60000) / 1000);
+    document.getElementById('final-time-display').textContent = minutes + 'm ' + seconds + 's';
+
+    document.getElementById('game-screen').style.display = 'none';
+    const cs = document.getElementById('complete-screen');
+    cs.style.display = 'flex';
+  }
+
+  // Init
+  renderCase();
+</script>
+</body>
+</html>
